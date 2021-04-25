@@ -5,6 +5,10 @@ ten_floor () {
   python3 -c "import math; print ('{:+0$2d}'.format(int(math.floor((int(\"$1\", 10))/10)*10)))"
 }
 
+as_int () {
+  python3 -c "print ('{:d}'.format($2+int(\"$1\")))"
+}
+
 if [ -z "$2" ] || [ ! -z "$5" ]; then
   echo "args: lat lon [provider] [zl]"
   echo "providers: BI (bing)"
@@ -31,9 +35,14 @@ extract_hd4_mesh_tile () {
 cp -pf /ortho4xp/Ortho4XP.cfg /config/Ortho4XP.cfg
 echo "custom_overlay_src=/overlay_tile" >> /config/Ortho4XP.cfg
 echo "imprint_masks_to_dds=True" >> /config/Ortho4XP.cfg
-sed -i "s/cover_airports_with_highres=.*/cover_airports_with_highres=$HIGHRES_AIRPORTS/" /config/Ortho4XP.cfg
-sed -i "s/max_convert_slots=.*/max_convert_slots=$MAX_CONVERT_SLOTS/" /config/Ortho4XP.cfg
-echo "fill_nodata=$FILL_NODATA" >> /config/Ortho4XP.cfg
+
+[ -n "$HIGHRES_AIRPORTS" ] && \
+  sed -i "s/cover_airports_with_highres=.*/cover_airports_with_highres=$HIGHRES_AIRPORTS/" /config/Ortho4XP.cfg
+[ -n "$MAX_CONVERT_SLOTS" ] && \
+  sed -i "s/max_convert_slots=.*/max_convert_slots=$MAX_CONVERT_SLOTS/" /config/Ortho4XP.cfg
+[ -n "$FILL_NODATA" ] && \
+  echo "fill_nodata=$FILL_NODATA" >> /config/Ortho4XP.cfg
+
 [ -r ./Ortho4XP.cfg ] || ln -s /config/Ortho4XP.cfg ./Ortho4XP.cfg
 
 for d in Previews OSM_data Masks Orthophotos Elevation_data Geotiffs Patches; do
@@ -71,7 +80,14 @@ else
   exit 1
 fi
 
-echo "custom_dem=$CUSTOM_DEM" >> /config/Ortho4XP.cfg
+sed -i "s/experimental_water=.*/experimental_water=3/" /config/Ortho4XP.cfg
 
-[ -z $3 ] && exec python3 /ortho4xp/Ortho4XP_v130.py "$1" "$2" "BI" "16" \
+if [ -n "$EXTRACT_DEM" ]; then
+  mkdir -p /dem
+  gdalwarp -t_srs "EPSG:4326" -te "$(as_int $2 0)" "$(as_int $1 0)" "$(as_int $2 1)" "$(as_int $1 1)" "$CUSTOM_DEM" "/dem/dem$1+$2.tif"
+  echo "custom_dem="/dem/dem$1+$2.tif"" >> /config/Ortho4XP.cfg
+else
+  echo "custom_dem=$CUSTOM_DEM" >> /config/Ortho4XP.cfg
+fi
+[ -z "$3" ] && exec python3 /ortho4xp/Ortho4XP_v130.py "$1" "$2" "BI" "16" \
   || exec python3 /ortho4xp/Ortho4XP_v130.py "$1" "$2" "$3" "$4"

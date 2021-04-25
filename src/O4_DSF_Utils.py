@@ -14,8 +14,8 @@ import O4_Mask_Utils as MASK
 import O4_UI_Utils as UI
 
 quad_init_level=3
-quad_capacity_high=50000
-quad_capacity_low=35000
+quad_capacity_high=25000
+quad_capacity_low=20000
 
 experimental_water_zl=14
 experimental_water_provider_code='SEA'

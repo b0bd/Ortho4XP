@@ -78,7 +78,8 @@ ENV PYTHONPATH=/usr/lib/python3/dist-packages:/ortho4xp/src
 ENV MAX_CONVERT_SLOTS=""        \
     HIGHRES_AIRPORTS=ICAO       \
     FILL_NODATA=True            \
-    CUSTOM_DEM='Viewfinderpanoramas (J. de Ferranti) - mostly worldwide'
+    CUSTOM_DEM='Viewfinderpanoramas (J. de Ferranti) - mostly worldwide' \
+    EXTRACT_DEM=""
 
 
 WORKDIR /ortho4xp
